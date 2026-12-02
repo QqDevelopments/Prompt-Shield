@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -29,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -73,5 +75,31 @@ describe("BackendStatus", () => {
       );
     });
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("transitions to offline when /readyz times out", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          });
+        }),
+    );
+    render(
+      <PreferencesProvider>
+        <Harness />
+      </PreferencesProvider>,
+    );
+    expect(screen.getByRole("button").className).toContain(
+      "backend-status-checking",
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3100);
+    });
+    expect(screen.getByRole("button").className).toContain(
+      "backend-status-offline",
+    );
   });
 });

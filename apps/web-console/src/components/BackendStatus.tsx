@@ -15,7 +15,11 @@ export function useBackendStatus() {
     const controller = new AbortController();
     activeCheck.current = controller;
     setBackendStatus("checking");
-    const timer = window.setTimeout(() => controller.abort(), READYZ_TIMEOUT_MS);
+    let timedOut = false;
+    const timer = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, READYZ_TIMEOUT_MS);
     try {
       const response = await fetch(apiURL("/readyz"), {
         method: "GET",
@@ -35,7 +39,10 @@ export function useBackendStatus() {
         setBackendStatus(data?.status === "ready" ? "online" : "offline");
       }
     } catch {
-      if (!controller.signal.aborted && activeCheck.current === controller) {
+      if (
+        (timedOut || !controller.signal.aborted) &&
+        activeCheck.current === controller
+      ) {
         setBackendStatus("offline");
       }
     } finally {
