@@ -4,7 +4,7 @@ import { usePreferences } from "../features/preferences/Preferences";
 
 export type BackendState = "checking" | "online" | "offline";
 
-const READYZ_TIMEOUT_MS = 5000;
+const READYZ_TIMEOUT_MS = 3000;
 
 export function useBackendStatus() {
   const [backendStatus, setBackendStatus] = useState<BackendState>("checking");
@@ -22,8 +22,17 @@ export function useBackendStatus() {
         credentials: "omit",
         signal: controller.signal,
       });
+      if (!response.ok) {
+        if (!controller.signal.aborted && activeCheck.current === controller) {
+          setBackendStatus("offline");
+        }
+        return;
+      }
+      const data = (await response.json().catch(() => null)) as {
+        status?: string;
+      } | null;
       if (!controller.signal.aborted && activeCheck.current === controller) {
-        setBackendStatus(response.ok ? "online" : "offline");
+        setBackendStatus(data?.status === "ready" ? "online" : "offline");
       }
     } catch {
       if (!controller.signal.aborted && activeCheck.current === controller) {

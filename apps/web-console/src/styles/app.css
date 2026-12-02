@@ -1429,6 +1429,11 @@ dialog p {
   gap: 12px;
   flex-wrap: wrap;
 }
+.panel-heading-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
 .backend-status {
   display: inline-flex;
   align-items: center;

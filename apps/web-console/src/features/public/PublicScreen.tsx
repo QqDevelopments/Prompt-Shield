@@ -42,6 +42,7 @@ export function PublicScreen() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<RequestProgress | null>(null);
   const { backendStatus, setBackendStatus, checkBackend } = useBackendStatus();
+  const backendUnavailable = backendStatus !== "online";
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     const refresh = () => setStatus(providerSession.status());
@@ -183,10 +184,6 @@ export function PublicScreen() {
           </span>
         </a>
         <div className="topbar-actions">
-          <BackendStatus
-            status={backendStatus}
-            onRetry={() => void checkBackend()}
-          />
           <PreferenceControls />
           <a href="/admin">{t("public.admin")}</a>
         </div>
@@ -217,7 +214,13 @@ export function PublicScreen() {
           >
             <div className="panel-heading">
               <h2 id="conversation-title">{t("public.conversation")}</h2>
-              <LuScanLine size={20} aria-hidden="true" />
+              <div className="panel-heading-meta">
+                <BackendStatus
+                  status={backendStatus}
+                  onRetry={() => void checkBackend()}
+                />
+                <LuScanLine size={20} aria-hidden="true" />
+              </div>
             </div>
             <p className="muted">{t("public.history")}</p>
             <div role="log" aria-live="polite">
@@ -254,7 +257,7 @@ export function PublicScreen() {
               <button
                 type="button"
                 className="button secondary"
-                disabled={busy}
+                disabled={busy || backendUnavailable}
                 onClick={() => {
                   setText(t("public.exampleText1"));
                   setInspection(null);
@@ -266,7 +269,7 @@ export function PublicScreen() {
               <button
                 type="button"
                 className="button secondary"
-                disabled={busy}
+                disabled={busy || backendUnavailable}
                 onClick={() => {
                   setText(t("public.exampleText2"));
                   setInspection(null);
@@ -277,7 +280,7 @@ export function PublicScreen() {
               </button>
               <button
                 className="button primary"
-                disabled={busy || !text.trim()}
+                disabled={busy || backendUnavailable || !text.trim()}
                 onClick={() => void send(true)}
               >
                 {busy ? (
@@ -291,6 +294,7 @@ export function PublicScreen() {
                 className="button secondary"
                 disabled={
                   busy ||
+                  backendUnavailable ||
                   !text.trim() ||
                   !model.trim() ||
                   !status.available ||
@@ -310,7 +314,7 @@ export function PublicScreen() {
               )}
               <button
                 className="button secondary"
-                disabled={busy}
+                disabled={busy || backendUnavailable}
                 onClick={() => {
                   setMessages([]);
                   setInspection(null);
