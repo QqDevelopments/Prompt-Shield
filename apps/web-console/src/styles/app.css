@@ -1429,3 +1429,38 @@ dialog p {
   gap: 12px;
   flex-wrap: wrap;
 }
+.backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.backend-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.backend-status-online {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+.backend-status-checking {
+  background: var(--warning-soft);
+  border-color: transparent;
+  color: var(--warning);
+}
+.backend-status-offline {
+  background: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
+}

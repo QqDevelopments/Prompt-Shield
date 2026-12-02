@@ -1,4 +1,8 @@
 {
+  "backend.checking": "Hizmet kontrol ediliyor…",
+  "backend.offline": "Hizmete ulaşılamıyor",
+  "backend.offlineBanner": "Arka uç hizmetine şu anda erişilemiyor. Sorun düzelene kadar inceleme ve sohbet istekleri başarısız olabilir.",
+  "backend.online": "Çevrimiçi hizmet",
   "brand.subtitle": "Community Edition",
   "common.active": "Etkin",
   "common.cancel": "Vazgeç",

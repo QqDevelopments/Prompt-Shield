@@ -45,7 +45,7 @@ test("preview and development outputs are noindex and publish no discovery URLs"
     assert.doesNotMatch(metadata.robots, /Sitemap:/);
   }
 });
-test("localized HTML contains matching language, canonical, translated visible text and alternates", () => {
+test("localized HTML contains matching language, canonical, title, description and alternates", () => {
   const html =
     '<html lang="en"><head><title>Prompt Shield</title></head><body><div id="root"></div></body></html>';
   for (const locale of ["en", "tr"] as const) {
@@ -61,8 +61,7 @@ test("localized HTML contains matching language, canonical, translated visible t
     );
     for (const language of ["en", "tr", "x-default"])
       assert.match(rendered, new RegExp('hreflang="' + language + '"'));
-    assert.match(rendered, /<h1>/);
-    assert.match(rendered, /href="\/tr"/);
+    assert.match(rendered, /<div id="root"><\/div>/);
     assert.match(rendered, /index, follow/);
     assert.match(
       localizedPublicHTML(html, locale, "preview"),

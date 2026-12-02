@@ -5,7 +5,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { LuInfo, LuScanLine, LuShield } from "react-icons/lu";
+import { LuCircleAlert, LuInfo, LuScanLine, LuShield } from "react-icons/lu";
 import {
   readProgressResponse,
   ProgressError,
@@ -14,6 +14,7 @@ import {
 import { APIError, type Inspection } from "../../app/api";
 import { publicEntryPath } from "../../lib/publicEntry";
 import { apiURL } from "../../app/runtime";
+import { BackendStatus, useBackendStatus } from "../../components/BackendStatus";
 import { Badge, CopyButton, ErrorNotice } from "../../components/ui";
 import { PreferenceControls, usePreferences } from "../preferences/Preferences";
 import {
@@ -40,6 +41,7 @@ export function PublicScreen() {
   const [chatError, setChatError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<RequestProgress | null>(null);
+  const { backendStatus, setBackendStatus, checkBackend } = useBackendStatus();
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     const refresh = () => setStatus(providerSession.status());
@@ -126,7 +128,10 @@ export function PublicScreen() {
       }
       if (inspect) {
         const result = payload as Inspection;
-        if (!controller.signal.aborted) setInspection(result);
+        if (!controller.signal.aborted) {
+          setBackendStatus("online");
+          setInspection(result);
+        }
       } else {
         const body = payload as {
           choices?: { message?: { content?: string } }[];
@@ -141,12 +146,18 @@ export function PublicScreen() {
                 .join("");
         if (typeof reply !== "string") throw new APIError("generic");
         if (controller.signal.aborted) return;
+        setBackendStatus("online");
         setMessages([...next, { role: "assistant", content: reply }]);
         setText("");
       }
     } catch (e) {
-      if (!controller.signal.aborted)
-        setChatError(e instanceof APIError ? e : new APIError("generic"));
+      if (!controller.signal.aborted) {
+        const apiError = e instanceof APIError ? e : new APIError("generic");
+        if (apiError.status === 0 || apiError.status >= 500) {
+          setBackendStatus("offline");
+        }
+        setChatError(apiError);
+      }
     } finally {
       if (active.current === controller) {
         active.current = null;
@@ -172,6 +183,10 @@ export function PublicScreen() {
           </span>
         </a>
         <div className="topbar-actions">
+          <BackendStatus
+            status={backendStatus}
+            onRetry={() => void checkBackend()}
+          />
           <PreferenceControls />
           <a href="/admin">{t("public.admin")}</a>
         </div>
@@ -182,6 +197,19 @@ export function PublicScreen() {
           <h1>{t("public.title")}</h1>
           <p className="muted">{t("public.description")}</p>
         </div>
+        {backendStatus === "offline" && (
+          <div className="notice danger" role="alert">
+            <LuCircleAlert size={18} />
+            <span>{t("backend.offlineBanner")}</span>
+            <button
+              type="button"
+              className="button secondary compact"
+              onClick={() => void checkBackend()}
+            >
+              {t("common.refresh")}
+            </button>
+          </div>
+        )}
         <div className="public-workspace">
           <section
             className="panel public-panel public-task"

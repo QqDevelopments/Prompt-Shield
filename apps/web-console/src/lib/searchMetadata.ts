@@ -112,9 +112,5 @@ export function localizedPublicHTML(
       "",
     )
     .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/gi, "")
-    .replace("</head>", `${tags}\n</head>`)
-    .replace(
-      /<div id="root"><\/div>/,
-      `<div id="root"><main><h1>${escapeHTML(dictionary["public.title"])}</h1><p>${escapeHTML(dictionary["public.description"])}</p><nav aria-label="${escapeHTML(dictionary["preferences.language"])}"><a href="/en">English</a> <a href="/tr">Türkçe</a></nav></main></div>`,
-    );
+    .replace("</head>", `${tags}\n</head>`);
 }

@@ -1,4 +1,8 @@
 {
+  "backend.checking": "Checking service…",
+  "backend.offline": "Service unreachable",
+  "backend.offlineBanner": "Backend service is currently unreachable. Inspection and chat requests may fail until it recovers.",
+  "backend.online": "Service online",
   "brand.subtitle": "Community Edition",
   "common.active": "Active",
   "common.cancel": "Cancel",
